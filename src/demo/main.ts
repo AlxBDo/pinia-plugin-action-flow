@@ -1,16 +1,15 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createPlugin } from 'pinia-plugin-subscription';
-import { createTracerRegistry } from 'pinia-plugin-subscription/helpers';
+import { createTraceDevtools } from 'pinia-plugin-subscription-devtools'
 import piniaPluginActionFlow from '../plugins/ActionsFlow.ts';
 import './style.css'
 import App from './App.vue'
 
 const app = createApp(App)
 const pinia = createPinia();
+const { registry } = createTraceDevtools()
 
-const tracerRegistry = createTracerRegistry();
-pinia.use(createPlugin([piniaPluginActionFlow], { tracerHandler: tracerRegistry.tracerHandler }));
-tracerRegistry.addScopesListener(['onActionStore']);
+pinia.use(createPlugin([piniaPluginActionFlow], { tracerHandler: registry.tracerHandler }));
 app.use(pinia)
 app.mount('#app')
