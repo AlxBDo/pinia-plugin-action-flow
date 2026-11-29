@@ -1,20 +1,24 @@
 import type { Store } from "pinia";
-import type { StoreClassConstructorParams, StoreOnActionCallbackParameters } from "pinia-plugin-subscription/types";
-import { Store as StoreClass, traceGroups } from 'pinia-plugin-subscription/helpers';
+import type { EnhancedStoreOptions, StoreOnActionCallbackParameters } from "pinia-plugin-subscription/types";
+import { EnhancedStore, traceGroups } from 'pinia-plugin-subscription/helpers';
 import type { ActionFlows } from "../types/plugin";
 
-export default class ActionsStoreFlow extends StoreClass {
-    protected override _className: string = 'ActionsStoreFlow'
+
+export default class ActionsStoreFlow extends EnhancedStore {
+    private _actionSeq = 0
     private _flowsOnAction: Map<string, number> = new Map<string, number>()
+    protected override _name: string = 'ActionsStoreFlow'
     protected static override _requiredKeys: string[] = ['flows']
+
 
     get flows(): ActionFlows | undefined {
         return this.options.flows as ActionFlows
     }
 
+
     constructor(
         store: Store,
-        options: StoreClassConstructorParams
+        options: EnhancedStoreOptions
     ) {
         super(store, options)
 
@@ -48,7 +52,11 @@ export default class ActionsStoreFlow extends StoreClass {
         }
 
         this.trace(`ActionsFlow:Invoke:${timing}`, this.store.$id, () => ({
-            groupId: timing === 'after' ? traceGroups.onActionAfter(this.store.$id) : this.store.$id
+            groupId: traceGroups[`onAction${timing === 'after' ? 'After' : ''}`](
+                this.store.$id,
+                name,
+                this._actionSeq++
+            )
         }))
 
         if (typeof flow === 'string' && typeof this.store[flow] === 'function') {

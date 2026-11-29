@@ -1,13 +1,13 @@
 import ActionsStoreFlow from "../core/ActionsStoreFlow";
-import { PluginSubscriber } from "pinia-plugin-subscription/helpers";
+import { StoreSubscriber } from "pinia-plugin-subscription/helpers";
 import { pluginName } from "../utils/constants";
 import type { ActionFlows } from "../types/plugin";
 
 
-class ActionsFlow extends PluginSubscriber<ActionsStoreFlow> {
+class ActionsFlow extends StoreSubscriber<ActionsStoreFlow> {
+    protected override _name: string = pluginName
     constructor() {
         super(
-            pluginName,
             ActionsStoreFlow.customizeStore.bind(ActionsStoreFlow)
         )
     }

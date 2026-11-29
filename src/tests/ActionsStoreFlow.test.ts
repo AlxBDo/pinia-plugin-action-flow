@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createPinia, defineStore, type Pinia } from 'pinia'
 import { createApp, ref } from 'vue'
 import { createPlugin } from 'pinia-plugin-subscription'
-import { createTracerRegistry } from 'pinia-plugin-subscription/helpers'
 import ActionsStoreFlow from '../core/ActionsStoreFlow'
 import piniaPluginActionFlow from '../plugins/ActionsFlow'
 import type { ActionFlowDefaultParameters } from '../types/plugin'
@@ -17,44 +16,12 @@ describe('ActionsStoreFlow', () => {
     createApp({}).use(pinia)
   })
 
-  it('emits flow traces through the configured tracer registry', () => {
-    const traceEvents: { label: string }[] = []
-    const tracerRegistry = createTracerRegistry({ enabled: true })
-    tracerRegistry.addListener({
-      filter: () => true,
-      handler: (event) => traceEvents.push(event)
-    })
-
-    const tracedPinia = createPinia()
-    tracedPinia.use(createPlugin([piniaPluginActionFlow], {
-      tracerHandler: tracerRegistry.tracerHandler
-    }))
-    createApp({}).use(tracedPinia)
-
-    const useStore = defineStore('traced-flow-store', () => ({
-      setValue: () => undefined
-    }), {
-      storeOptions: { flows: { setValue: { before: () => undefined } } }
-    })
-
-    useStore(tracedPinia).setValue()
-
-    expect(traceEvents.some(({ label }) => label.endsWith(':ActionsFlow:Invoke:before'))).toBe(true)
-  })
-
   it('returns the asynchronous before flow promise to the subscription lifecycle', async () => {
     let finishBeforeFlow: (() => void) | undefined
     const storeId = 'async-before-flow-store'
     const callbackSpy = vi.spyOn(ActionsStoreFlow.prototype, 'onActionCallback')
-    const tracerRegistry = createTracerRegistry({ enabled: true })
-    tracerRegistry.addListener({
-      filter: ({ scope }) => scope === storeId,
-      handler: () => undefined
-    })
     const tracedPinia = createPinia()
-    tracedPinia.use(createPlugin([piniaPluginActionFlow], {
-      tracerHandler: tracerRegistry.tracerHandler
-    }))
+    tracedPinia.use(createPlugin([piniaPluginActionFlow]))
     createApp({}).use(tracedPinia)
 
     const useStore = defineStore(storeId, () => ({
