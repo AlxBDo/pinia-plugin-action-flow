@@ -7,9 +7,7 @@ import type { ActionFlows } from "../types/plugin";
 class ActionsFlow extends StoreSubscriber<ActionsStoreFlow> {
     protected override _name: string = pluginName
     constructor() {
-        super(
-            ActionsStoreFlow.customizeStore.bind(ActionsStoreFlow)
-        )
+        super(ActionsStoreFlow)
     }
 }
 
