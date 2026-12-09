@@ -1,7 +1,7 @@
 {
   "name": "pinia-plugin-action-flow",
   "description": "Give more power to your Pinia store actions",
-  "version": "0.1.2-beta.2",
+  "version": "0.1.2",
   "type": "module",
   "author": "Alexandre Bidaud <alexbidaud85@gmail.com> (https://github.com/AlxBDo)",
   "license": "MIT",
@@ -15,7 +15,7 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
+      "types": "./dist/types/main.d.ts",
       "import": "./dist/pinia-plugin-action-flow.js"
     }
   },
